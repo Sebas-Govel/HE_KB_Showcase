@@ -175,13 +175,14 @@
       }
     });
 
+    const STROKE_MM = 2.90;
     let playgroundTime = 0;
     function animatePlayground() {
       playgroundTime += 0.025;
 
       // Scenario 1: Musical Swell Envelope
       const musicCycle = (Math.sin(playgroundTime * 1.5) * 0.5 + 0.5);
-      const musicTravel = musicCycle * 2.36;
+      const musicTravel = musicCycle * STROKE_MM;
       const musicPct = Math.round(musicCycle * 100);
 
       const noteEl = document.getElementById('musicFloatingNote');
@@ -261,7 +262,7 @@
       const isFullPressCycle = dualCycle > Math.PI;
       const dualProgress = Math.sin(dualCycle) * 0.5 + 0.5;
       
-      const dualTravel = isFullPressCycle ? (dualProgress * 2.30) : (dualProgress * 1.05);
+      const dualTravel = isFullPressCycle ? (dualProgress * 2.82) : (dualProgress * 1.30);
       const dualBar = document.getElementById('dualStageBar');
       const dualVal = document.getElementById('dualStageTravelVal');
       const dualBadge = document.getElementById('dualStageStatusBadge');
@@ -269,17 +270,17 @@
       const noticeEl = document.getElementById('screenshotNotice');
       const bufferEl = document.getElementById('dualStageBuffer');
 
-      if (dualBar) dualBar.style.width = `${Math.round((dualTravel / 2.36) * 100)}%`;
+      if (dualBar) dualBar.style.width = `${Math.round((dualTravel / STROKE_MM) * 100)}%`;
       if (dualVal) dualVal.innerText = `${dualTravel.toFixed(2)} mm`;
 
       let dualStageText = "Ready / Rest";
-      if (dualTravel >= 2.05) {
+      if (dualTravel >= 2.50) {
         dualStageText = "Full: Screenshot!";
         if (dualBadge) dualBadge.innerText = dualStageText;
         if (flashEl) flashEl.style.opacity = "0.75";
         if (noticeEl) noticeEl.style.opacity = "1.0";
         if (bufferEl) bufferEl.innerText = "screenshot.png";
-      } else if (dualTravel >= 0.85) {
+      } else if (dualTravel >= 1.05) {
         dualStageText = "Half: Type 'a'";
         if (dualBadge) dualBadge.innerText = dualStageText;
         if (flashEl) flashEl.style.opacity = "0.0";
@@ -292,9 +293,9 @@
         if (bufferEl) bufferEl.innerText = "hello |";
       }
 
-      // Scenario 4: Precision Analog Mouse Emulation
+      // Scenario 4: Precision Analog Mouse Emulation (Live in Firmware v0.4.6)
       const mouseCycle = Math.sin(playgroundTime * 1.1) * 0.5 + 0.5;
-      const mouseTravelMm = mouseCycle * 2.36;
+      const mouseTravelMm = mouseCycle * STROKE_MM;
       const mousePct = Math.round(mouseCycle * 100);
 
       let speedPx = 0;
@@ -304,10 +305,10 @@
         mouseModeText = "Sub-pixel Deadband";
       } else if (mouseCycle < 0.6) {
         speedPx = Math.round(40 + (mouseCycle - 0.15) * 600);
-        mouseModeText = "Micro-Precision (Sniper / CAD)";
+        mouseModeText = "Micro-Precision (Pixel Nudge)";
       } else {
         speedPx = Math.round(310 + (mouseCycle - 0.6) * 1800);
-        mouseModeText = "High-Velocity Flick (Firmware PID)";
+        mouseModeText = "Fast Screen Sweep (WASD Depth)";
       }
 
       const mouseX = Math.cos(playgroundTime * 0.9) * (55 * (0.35 + mouseCycle * 0.65));
@@ -321,7 +322,6 @@
 
       if (cursorEl) {
         cursorEl.style.transform = `translate(${mouseX}px, ${mouseY}px)`;
-        cursorEl.style.backgroundColor = mouseCycle > 0.65 ? '#C85A32' : mouseCycle > 0.25 ? '#2F6B4F' : '#C98A2C';
       }
       if (mouseSpeedValEl) mouseSpeedValEl.innerText = `${speedPx} px/s`;
       if (mouseTravelValEl) mouseTravelValEl.innerText = `${mouseTravelMm.toFixed(2)} mm (${mousePct}%)`;
@@ -336,21 +336,90 @@
       const heroPhaseEl = document.getElementById('heroTelePhase');
 
       if (window.FFSync) {
-        const currentDepth = (window.FFSync.stroke * 2.36).toFixed(2);
+        const currentDepth = (window.FFSync.stroke * STROKE_MM).toFixed(2);
         if (heroDepthEl) heroDepthEl.innerText = `${currentDepth} mm`;
         if (heroPhaseEl) heroPhaseEl.innerText = window.FFSync.phaseLabel || 'Smooth Travel';
       } else {
-        if (heroDepthEl) heroDepthEl.innerText = `${(musicCycle * 2.36).toFixed(2)} mm`;
+        if (heroDepthEl) heroDepthEl.innerText = `${(musicCycle * STROKE_MM).toFixed(2)} mm`;
       }
       if (heroMusicEl) heroMusicEl.innerText = `${cutoffHz} Hz`;
       if (heroVectorEl) heroVectorEl.innerText = `${joySpeed} m/s`;
       if (heroDualEl) {
-        heroDualEl.innerText = dualTravel >= 2.05 ? "Screenshot" : dualTravel >= 0.85 ? "Type 'a'" : "Rest";
+        heroDualEl.innerText = dualTravel >= 2.50 ? "Screenshot" : dualTravel >= 1.05 ? "Type 'a'" : "Rest";
       }
 
       requestAnimationFrame(animatePlayground);
     }
     requestAnimationFrame(animatePlayground);
+
+    /* ==========================================================
+       2B. HERO REAL-BUILD PHOTO SHOWCASE SWITCHER
+       ========================================================== */
+    const heroBuildShots = [
+      {
+        webp: 'assets/img/build/naitsa_3104.webp',
+        jpg: 'assets/img/build/naitsa_3104.jpg',
+        badge: 'Real Photo • Full 60-Key Split Build',
+        captionKey: 'hero_shot_0_cap',
+        captionFallback: 'Naitsa Rev A on my desk: translucent PETG case, keycaps with Sharpie-painted extruded legends, OLEDs, AS5600 encoders, and per-key + underglow RGB.'
+      },
+      {
+        webp: 'assets/img/build/naitsa_3082.webp',
+        jpg: 'assets/img/build/naitsa_3082.jpg',
+        badge: 'Detachable Magnetic Plate • PCB Art',
+        captionKey: 'hero_shot_1_cap',
+        captionFallback: 'The 3D-printed top plate detaches cleanly with all 30 springless switches to reveal Van Gogh’s Langlois Bridge silkscreen and the LEDs underneath.'
+      },
+      {
+        webp: 'assets/img/build/naitsa_3073.webp',
+        jpg: 'assets/img/build/naitsa_3073.jpg',
+        badge: 'Rainbow Per-Key RGB • 5-PCB Batch',
+        captionKey: 'hero_shot_2_cap',
+        captionFallback: 'Both halves glowing in rainbow mode alongside a spare bare PCB (JLCPCB minimum order was 5 boards—enough for two keyboards and a half-board macropad).'
+      },
+      {
+        webp: 'assets/img/build/naitsa_3111.webp',
+        jpg: 'assets/img/build/naitsa_3111.jpg',
+        badge: 'Van Gogh Silkscreen • Live OLED HUD',
+        captionKey: 'hero_shot_3_cap',
+        captionFallback: 'Matte black PCB with white Van Gogh silkscreen, reverse-mount SK6812MINI-E LEDs, SuperMini nRF52840, OLED running Zephyr v0.4.6, and AS5600 encoder.'
+      }
+    ];
+    let currentHeroShotIdx = 0;
+
+    window.selectHeroShot = function(idx) {
+      const shot = heroBuildShots[idx];
+      if (!shot) return;
+      currentHeroShotIdx = idx;
+      const srcEl = document.getElementById('heroMainSource');
+      const imgEl = document.getElementById('heroMainImage');
+      const badgeEl = document.getElementById('heroShotBadge');
+      const capEl = document.getElementById('heroShotCaption');
+
+      if (srcEl) srcEl.srcset = shot.webp;
+      if (imgEl) imgEl.src = shot.jpg;
+      if (badgeEl) badgeEl.innerText = shot.badge;
+      if (capEl) {
+        const lang = document.documentElement.lang || 'en';
+        const dict = window.translations && window.translations[lang];
+        capEl.innerText = (dict && dict[shot.captionKey]) ? dict[shot.captionKey] : shot.captionFallback;
+        capEl.setAttribute('data-i18n', shot.captionKey);
+      }
+
+      document.querySelectorAll('.hero-thumb-btn').forEach((btn, bIdx) => {
+        if (bIdx === idx) {
+          btn.className = "hero-thumb-btn rounded-xl overflow-hidden border-2 border-accent-terracotta ring-2 ring-accent-terracotta/25 aspect-[16/10] bg-[#141414] transition-all shadow-sm";
+        } else {
+          btn.className = "hero-thumb-btn rounded-xl overflow-hidden border border-paper-border hover:border-accent-terracotta/50 opacity-75 hover:opacity-100 aspect-[16/10] bg-[#141414] transition-all";
+        }
+      });
+    };
+
+    window.openHeroCurrentInModal = function() {
+      const shot = heroBuildShots[currentHeroShotIdx] || heroBuildShots[0];
+      const capEl = document.getElementById('heroShotCaption');
+      window.openModal(shot.jpg, capEl ? capEl.innerText : shot.captionFallback);
+    };
 
     /* ==========================================================
        3. GALLERY FILTERING & LIGHTBOX MODAL
@@ -387,8 +456,18 @@
       img.src = src;
       cap.innerText = caption;
 
-      // Adaptive container background:
-      if (src.includes('pcb_')) {
+      // Adaptive container background (dark for real desk photos, PCBs, and dark studio renders)
+      const isDarkAsset = (
+        src.includes('pcb_') ||
+        src.includes('naitsa_') ||
+        src.includes('01_Hero') ||
+        src.includes('03_Exploded') ||
+        src.includes('05_PCB') ||
+        src.includes('06_PCB') ||
+        src.includes('07_Switch') ||
+        src.includes('09_Split')
+      );
+      if (isDarkAsset) {
         imgContainer.className = "p-6 flex items-center justify-center max-h-[75vh] overflow-auto bg-[#141414] transition-colors duration-200";
       } else {
         imgContainer.className = "p-6 flex items-center justify-center max-h-[75vh] overflow-auto bg-white transition-colors duration-200";

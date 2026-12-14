@@ -299,7 +299,7 @@ import * as THREE from 'three';
       switchControls.dampingFactor = 0.05;
       switchControls.minDistance = 20;
       switchControls.maxDistance = 90;
-      switchControls.target.set(0, 7.5, 0);
+      switchControls.target.set(0, 8.2, 0);
 
       switchControls.addEventListener('start', flagUserInteraction);
 
@@ -328,9 +328,9 @@ import * as THREE from 'three';
       const switchRoot = new THREE.Group();
       switchScene.add(switchRoot);
 
-      // Load Real CAD Switch GLB
+      // Load Real CAD 2-Magnet Switch V6.8 GLB
       const loader = new GLTFLoader();
-      loader.load('assets/models/floatforce_v5_showcase.glb', (gltf) => {
+      loader.load('assets/models/naitsa_switch_v68_showcase.glb', (gltf) => {
         const gltfScene = gltf.scene;
         gltfScene.traverse((child) => {
           if (child.isMesh) {
@@ -394,6 +394,7 @@ import * as THREE from 'three';
         p.position.set(b.x + dx, b.y + dy, b.z + dz);
       }
 
+      const STROKE_MM = 2.90;
       let choreoClock = 0;
       function animateSwitch() {
         requestAnimationFrame(animateSwitch);
@@ -407,25 +408,21 @@ import * as THREE from 'three';
           let pLabel = 'Smooth Travel';
 
           if (cycle < 3.5) {
-            // Phase 0: Smooth travel (sinusoidal stroke 0 -> 1.0 -> 0)
             const u = cycle / 3.5;
             s = Math.sin(u * Math.PI);
             exp = 0;
             pLabel = 'Smooth Travel';
           } else if (cycle < 7.0) {
-            // Phase 1: Rapid Trigger (oscillations around actuation point)
             const u = (cycle - 3.5) / 3.5;
             s = 0.55 + Math.sin(u * Math.PI * 6) * 0.22;
             exp = 0;
             pLabel = 'Rapid Trigger';
           } else if (cycle < 10.5) {
-            // Phase 2: Kinematic Inspection (explode and return)
             const u = (cycle - 7.0) / 3.5;
             s = 0;
-            exp = Math.sin(u * Math.PI) * 0.75;
-            pLabel = 'Kinematic Inspection';
+            exp = Math.sin(u * Math.PI) * 0.78;
+            pLabel = '2-Magnet Exploded';
           } else {
-            // Phase 3: Dual-Stage (half press -> hold -> full press -> release)
             const u = (cycle - 10.5) / 3.5;
             if (u < 0.4) {
               s = (u / 0.4) * 0.42;
@@ -452,18 +449,16 @@ import * as THREE from 'three';
 
         if (switchModelLoaded && switchParts) {
           const exp = explodeProgress;
-          const strokeY = strokeTravel * 2.36; // mm displacement
+          const strokeY = strokeTravel * STROKE_MM;
 
-          // Apply relative explosion vectors preserving exact assembly height
+          // 2-Magnet Switch V6.8 exploded & stroke offsets (Three.js Y-up, +Z South/front)
           setPartOffset('U_Housing',     0,  0,                  -4.0 * exp);
-          setPartOffset('Mag_S2_Bridge', 0,  7.5 * exp,          -4.0 * exp);
-          setPartOffset('Mag_S1_Bot',    0, -7.5 * exp,          -4.0 * exp);
-          setPartOffset('Stem',          0,  2.0 * exp - strokeY, 12.0 * exp);
-          setPartOffset('Mag_StemBot',   0,  2.0 * exp - strokeY, 12.0 * exp);
-          setPartOffset('Mag_StemTop',   0,  2.0 * exp - strokeY, 12.0 * exp);
-          setPartOffset('SideWall',      0,  0,                   24.0 * exp);
-          setPartOffset('Plate',         0, -14.0 * exp,          0);
-          setPartOffset('Keycap',        0,  13.0 * exp - strokeY, 12.0 * exp);
+          setPartOffset('Mag_S2_Bridge', 0,  6.5 * exp,          -4.0 * exp);
+          setPartOffset('Stem',          0,  3.5 * exp - strokeY, 10.0 * exp);
+          setPartOffset('Mag_StemBot',   0, -1.5 * exp - strokeY, 10.0 * exp);
+          setPartOffset('SideWall',      0,  0,                   22.0 * exp);
+          setPartOffset('Plate',         0, -12.0 * exp,          0);
+          setPartOffset('Keycap',        0,  14.5 * exp - strokeY, 10.0 * exp);
 
           if (!switchControls.state || switchControls.state === -1) {
             switchRoot.rotation.y += 0.003;
@@ -472,7 +467,7 @@ import * as THREE from 'three';
 
         const travelDisplay = document.getElementById('switchTravelValue');
         if (travelDisplay) {
-          travelDisplay.innerText = `${(strokeTravel * 2.36).toFixed(2)} mm`;
+          travelDisplay.innerText = `${(strokeTravel * STROKE_MM).toFixed(2)} mm`;
         }
 
         switchControls.update();
@@ -512,7 +507,7 @@ import * as THREE from 'three';
     document.getElementById('btnResetView')?.addEventListener('click', function() {
       flagUserInteraction();
       switchCamera.position.set(28, 24, 34);
-      switchControls.target.set(0, 7.5, 0);
+      switchControls.target.set(0, 8.2, 0);
     });
 
     // Press Switch Trigger
@@ -521,7 +516,7 @@ import * as THREE from 'three';
       flagUserInteraction();
       targetStroke = 1.0;
       const travelDisplay = document.getElementById('switchTravelValue');
-      if (travelDisplay) travelDisplay.innerText = "2.36 mm";
+      if (travelDisplay) travelDisplay.innerText = "2.90 mm";
       setTimeout(() => {
         targetStroke = 0.0;
       }, 450);

@@ -1,32 +1,30 @@
-# Engineering Fact Sheet — Open-Source FloatForce Ergonomic Keyboard
-**Project Pitch Documentation for 1517 Fund (Medici Project)**  
-*Author:* GV (Jalisco, Mexico)  
-*Date:* November 2026  
-*Status:* Hardware Rev A SMT manufacturing complete at JLCPCB; currently in international air transit from Hong Kong to Mexico (hardware bring-up starts upon delivery) | Firmware v0.3.1 Validated on protoboard & 16-key macropad | Rev B: Medici grant direction — not yet designed  
+# Engineering Fact Sheet — Naitsa Open-Source Hall-Effect Split Keyboard
+**Technical Reference & Design Notes**  
+*Author:* Naitsa (`u/-naitsa-`)  
+*Date:* December 2026  
+*Status:* Hardware Rev A built & working daily (LED power-gate MOSFET `Q1` bypassed to `VCC`; fix queued for Rev B) | Firmware `v0.4.6` running on both 30-key halves | Switch V6.8 (2-magnet, 2.90 mm travel) + Keycaps V4.6 + Magnetic Top Plate & Case  
 
 ---
 
-## 1. Executive Summary: Redesigning the Human-Computer Interface
+## 1. Overview: Why Naitsa Exists
 
-The computer keyboard is humanity's primary cognitive gateway to digital reality, yet its physical architecture has stagnated for four decades: rigid planar layouts, binary on/off switches, and commercial hardware locked behind closed drivers.
-
-This project is an open-source, human-centered redesign of the computer keyboard from first principles. Rather than chasing competitive gaming marketing hype, our mission focuses on **postural health, expressive multimodal interaction, radical affordability, and global accessibility through 3D printing and AI-assisted engineering**.
+Naitsa is a low-profile, split ortholinear (`18.00 × 17.00 mm` spacing) open-source keyboard using springless 3D-printed magnetic switches and ratiometric Hall-effect sensors.
 
 ### Community Attribution:
-The foundational idea of using a 3-magnet repulsive/attractive configuration was inspired by open-source maker explorations (notably Riskable). Building upon that inspiration, the **FloatForce Switch (V5.0)** mechanical architecture (monolithic U-Body, Keyed SideWall, and closed-front flat-printed stem) was modeled, simulated with Magpylib, and calibrated 100% from scratch.
+Inspired by open-source maker explorations—notably **u/riskable** (3-magnet OpenSCAD switch), **u/Joe_Scotto** (ScottoKeebs), **Keyboard Layout Editor NG**, and the **nice!nano** community. Building upon that inspiration, the **Naitsa Switch (V6.8)** mechanical architecture (monolithic U-Body, Keyed SideWall, South-facing LED chimney, and 2-magnet attraction geometry) was modeled, simulated with Magpylib, and calibrated in translucent PETG.
 
-### Art Meets Engineering:
-The front silkscreen of PCB Rev A features a high-resolution vector trace of **"The Langlois Bridge at Arles" (1888) by Vincent van Gogh**, manufactured in matte black solder mask with pure white silkscreen. We chose this bridge because it embodies the intersection of structural engineering and deeply human artistic expression.
+### PCB Art & Coincidence:
+The front silkscreen of PCB Rev A features **"The Langlois Bridge at Arles" (1888) by Vincent van Gogh**, manufactured in matte black solder mask with crisp white silkscreen. It came from a downloaded paintings wallpaper folder; only later did the author notice that tenting the two split halves makes them look like an opening drawbridge.
 
 ---
 
 ## 2. Multimodal Analog Expression: Beyond Binary Typing
 
-Traditional mechanical switches provide a single binary state (0 or 1) determined by a stamped metal contact leaf. FloatForce continuously tracks the physical displacement of every key across its full 2.36 mm stroke using ratiometric Hall effect sensors.
+Traditional mechanical switches provide a single binary state (0 or 1) determined by a stamped metal contact leaf. Naitsa continuously tracks the physical displacement of every key across its full `2.90 mm` stroke using ratiometric Hall-effect sensors (`HAL403SO`).
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│ CONTINUOUS ANALOG DISPLACEMENT MAPPING (2.36 mm TRAVEL STROKE)               │
+│ CONTINUOUS ANALOG DISPLACEMENT MAPPING (2.90 mm TRAVEL STROKE)               │
 ├──────────────────────┬──────────────────────┬───────────────────────────────┤
 │ Mode                 │ Input Behavior       │ Real-World Application        │
 ├──────────────────────┼──────────────────────┼───────────────────────────────┤
@@ -38,13 +36,13 @@ Traditional mechanical switches provide a single binary state (0 or 1) determine
 │    Analog Gamepad    │ (0% to 100% Vector)  │ speed control, stealth pacing │
 │                      │                      │ without external joysticks    │
 ├──────────────────────┼──────────────────────┼───────────────────────────────┤
-│ 3. Adaptive Keyboard │ Dynamic Actuation    │ Per-key actuation thresholds  │
-│                      │ Points (0.2–2.2 mm)  │ tailored to individual typing │
-│                      │                      │ pressure & ergonomics         │
+│ 3. Adaptive Keyboard │ Per-Key Calibration  │ 0%–100% min/max calibration,  │
+│    & Rapid Trigger   │ & Dynamic Thresholds │ custom actuation & release    │
+│                      │                      │ tailored to each switch       │
 ├──────────────────────┼──────────────────────┼───────────────────────────────┤
-│ 4. Precision Analog  │ Firmware-Level Micro-│ Multi-speed mouse navigation, │
-│    Mouse Emulation   │ Velocity Scaling per │ micro-stepping in CAD & sniper│
-│    (Planned Firmware)│ Key Travel Depth     │ aiming without third-party apps│
+│ 4. Precision Analog  │ Firmware-Level Micro-│ Live in v0.4.6: holding FN    │
+│    WASD Mouse        │ Velocity Scaling per │ turns WASD into a proportional│
+│    (Live in v0.4.6)  │ Key Travel Depth     │ HID mouse with OLED HUD       │
 └──────────────────────┴──────────────────────┴───────────────────────────────┘
 ```
 
@@ -66,19 +64,15 @@ Traditional mechanical switches provide a single binary state (0 or 1) determine
 
 ---
 
-### 3.2 Power Management: Rev A Hardware vs Rev B Direction (Grant Objective)
+### 3.2 Power Management & Rev A Hardware Errata
 
-#### A. Rev A (Current Fabrication State — SMT Assembly at JLCPCB)
-- **Native SuperMini LiPo Charger:** The SuperMini nRF52840 integrates an onboard LiPo charger (TP4054/SGM4056 with dedicated `B+`/`B-` pads on the underside). Rev A relies directly on this native hardware without redundant silicon.
-- **LED Power Gating (Active in Hardware):** The 30 per-key + underglow reverse-mount SK6812MINI-E LEDs draw ~0.6 mA each in static idle even when displaying black (18–30 mA continuous loss). In Rev A, an **AO3401A P-channel MOSFET** ($R_{\text{DS(on)}} < 85\text{ m}\Omega$) switches the entire `3V3_LED` rail via GPIO `LED_EN` (`P0.08`). Quiescent drain on the LED rail drops to **0.00 µA** when off.
-- **Sensor Rail Reality:** The 30× HAL403SO sensors remain continuously energized on the clean analog rail (`3V3_A`) during operation, drawing **42 mA typ**. On a standard 500 mAh LiPo cell, Rev A delivers **~11–12 hours** of continuous active wireless operation. It is optimized for desk use, firmware validation, and short-duration wireless testing.
+#### A. Rev A (Built & Working Daily)
+- **Wired / Power-Bank Operation (No LiPo):** Although the SuperMini nRF52840 supports Bluetooth and charging, Naitsa is currently used wired (or via a USB power bank) out of caution around LiPo batteries on a first DIY PCB.
+- **LED Power-Gate MOSFET (`Q1`) Erratum & Bypass:** The `AO3401A` P-MOSFET footprint (`Q1`) on Rev A had an incorrect pinout (flagged by the fab pre-assembly and overlooked). During bring-up with a spare Arduino and jumper wires, `3V3_LED` was bypassed directly to `VCC` (`3V3_A`), lighting all 78/80 `SK6812MINI-E` LEDs (2 underglow footprints `D11`/`D12` were omitted on Rev A). Firmware caps active RGB current at `≤ 35 mA` to protect the SuperMini LDO. `Q1` and `D11`/`D12` will be fixed in Rev B.
+- **Unsoldered Azoteq Trackpads:** Dual ambidextrous 6-pin I²C headers (`J_TP_L`, `J_TP_R`) are present on Rev A, and Azoteq trackpads were purchased, but left unsoldered because the firmware analog WASD mouse works well in daily use.
 
-#### B. Rev B Direction — Not Yet Designed (Medici Project Grant Objective)
-Rev B has **not been designed or prototyped**. The items below are grant-funded exploration targets; figures are unverified until Rev B exists:
-- **Synchronized Sensor Power Gating:** Explore adding a high-side P-MOSFET / load switch on `3V3_A`, strobing sensors ON only during each SAADC sampling window.
-- **Average Sensing Power Target:** Duty-cycling the 42 mA Rev A load targets **< 1.5 mA average** (objective, not measured).
-- **Deep Sleep Target:** Inactivity shutting off the analog sensor rail targets **< 20 µA** total sleep current (objective, not measured).
-- **Battery Telemetry Direction:** Battery voltage divider to `AIN2` (`P0.04`) and a physical slide switch footprint are Rev B considerations.
+#### B. Rev B Direction — Not Yet Designed
+Rev B has **not been designed yet**. Priorities for a future revision include fixing the `Q1` MOSFET footprint, restoring `D11`/`D12`, testing the Azoteq trackpads, and exploring sensor rail power gating.
 
 ---
 
@@ -100,44 +94,32 @@ Rev B has **not been designed or prototyped**. The items below are grant-funded 
 - **Multiplexer IC:** Texas Instruments **TMUX1308PWR** (8:1 Analog Multiplexer, TSSOP-16).
 - **On-Resistance ($R_{\text{on}}$):** 59 Ω typ (120 Ω max at 3.3 V, flatness 1.5 Ω).
 - **Switch Capacitance:** $C_{\text{D(OFF)}} = 37\text{ pF}$, $C_{\text{D(ON)}} = 40\text{ pF}$, pin capacitance 9–11 pF.
-- **Propagation Delay / Switching Speed:** $t_{\text{pd}} \sim 40\text{ ns}$ (transition time $t_{\text{TRAN}} \sim 25\text{ ns}$).
 - **Capacitance Reduction via Dual ADC Split:**  
-  Routing Bank A (`U1` + `U2`) to **AIN7 (P0.31)** and Bank B (`U3` + `U4`) to **AIN5 (P0.29)** isolates the nodes, reducing total line capacitance from **160 pF down to ~80 pF (a 34% reduction)** and lowering settling time to < 20 µs.
+  Routing Bank A (`U1` + `U2`) to **AIN7 (P0.31)** and Bank B (`U3` + `U4`) to **AIN5 (P0.29)** isolates the nodes, reducing total line capacitance by **34%** and stabilizing settling at `35 µs` in Zephyr `v0.4.6`.
 - **Hardware Zero-Reference Autocalibration:**  
-  Channels 7 of `U3` and `U4` are tied directly to analog `GND`. Real-time sampling during every scan frame nulls SAADC offset, thermal drift, and reference sag.
+  Channels 7 of `U3` and `U4` are tied directly to analog `GND`, reading a clean `0 mV` floor during scan frames.
 
 ---
 
-## 5. Mechanical Engineering: FloatForce Switch (V5.0) & Calibrated Keycaps
+## 5. Mechanical Engineering: 2-Magnet Switch (V6.8) & Keycaps (V4.6)
 
-### 5.1 Kinematic Specifications (FloatForce Switch (V5.0) "U-Body + Keyed SideWall + Closed-Front Stem")
+### 5.1 Kinematic Specifications (Switch V6.8 "U-Body + Open-Chimney SideWall + Bottom-Mag Stem")
 
 | Parameter | Value | Engineering Notes |
 |:---|:---:|:---|
-| **Outer Envelope** | 12.00 × 12.00 × 8.45 mm | Optimized for compact ergonomic 18.00 × 17.00 mm switch spacing (housing 12.00 × 12.00 mm) |
-| **Total Stroke (Travel)** | **2.36 mm** | +32.6% increase over V4.0 (1.78 mm) |
-| **Mounting Plate Thickness** | 3.00 mm | Clamps U-Housing and Keyed SideWall simultaneously |
-| **Magnetic Suspension** | 3 Neodymium N52 Array | 100% springless; progressive repulsive/attractive curve |
-| **Floor Magnet ($S_1$)** | Ø4.00 × 1.50 mm (Socket: **Ø4.06 mm**) | Repels stem magnet; features Ø1.70 mm ejection pin |
-| **Top Bridge Magnet ($S_2$)** | Ø4.00 × 1.50 mm (Socket: **Ø4.16 mm**) | Attracts stem at rest; open dual-jaw cradle (≥0.84 mm walls) |
-| **Stem Magnet (Center)** | Ø4.00 × 1.50 mm (Socket: **Ø4.15 mm**) | Horizontal press-fit in stem center |
-| **Magnetic Barrier Thickness** | **0.45 mm / 0.50 mm** | Thinned from 0.65 mm: +25% to 35% magnetic spring force ($F \propto 1/d^4$) |
-| **Stem Guide Tolerance** | 0.10 mm/side ($Y$), 0.16 mm/side ($X$) | 45% reduction in stem wobble; bed-printed flat $-Y$ face |
-| **Static & Kinematic Collisions** | **0.0000 mm³** | Verified by 21-step CAD kinematic raycast sweep |
+| **Outer Envelope** | 12.00 × 11.00 × 8.90 mm | Compact ortholinear `18.00 × 17.00 mm` switch spacing |
+| **Total Stroke (Travel)** | **2.90 mm** | Full continuous travel over bottom-mounted HAL403SO |
+| **Magnetic Suspension** | 2 Neodymium N52 Magnets | 100% springless; attraction pulls stem up at rest |
+| **Bridge Magnet ($S_2$)** | Ø4.00 × 1.50 mm | Fixed inside U-housing center bridge |
+| **Stem Magnet (Bottom)** | Ø4.00 × 1.50 mm | Mounted at bottom of stem, approaching PCB at bottom-out |
+| **LED Path** | South-Facing Chimney | Open SideWall archway + `2.80 mm` plate/keycap chimney |
+| **Static & Kinematic Collisions** | **0.0000 mm³** | Verified in Blender/Python CAD verification suite |
 
-### 5.2 Calibrated Bambu Lab A1 Production Tolerances
+### 5.2 Calibrated Bambu Lab A1 Production Tolerances (Translucent PETG)
 
-- **Vertical magnet socket (base floor):** **Ø 4.10 mm** (firm press-fit without cracking layer lines).
-- **Horizontal magnet socket (lying stem):** **Ø 4.15 mm** (smooth insertion without splitting delamination).
-- **Housing guide channel (FLAT stem):** **8.10 mm** (+0.10 mm clearance over 8.00 mm stem).
-- **Stem $\leftrightarrow$ Keycap connector:** **8.05 mm** male plug $\leftrightarrow$ **8.05 mm** reinforced square female socket (1:1 zero-slop fit).
-- **Print orientation:** Pre-rotated **$-45^\circ$ in $Z$** so slicer monotonic raster lines align 100% parallel to the travel axis, eliminating stair-step layer friction.
-
-### 5.3 Keycaps Ultimate V3.2 Family
-
-- **Geometry:** Centered spherical dish (Ø 10.60 mm, 0.70 mm depression, 1.90 mm ergonomic flat rim).
-- **4-Way Reinforced HE Socket:** Quad-buttress reinforced core (`HE_NorthButtress`, `HE_SouthButtress`, lateral ribs tied to skirt, 4 diagonal corner gussets) eliminates layer delamination during aggressive stem press-fit.
-- **Support-Free Printability:** Pre-angled at $-62^\circ$ with integrated non-removable structural bed foot ($\sim 15\text{ mm}^2$ PEI contact area) allowing clean FDM 3D printing with **Supports: OFF**.
+- **Press-fit magnet sockets:** **Ø 4.10 mm** (vertical housing), **Ø 4.15–4.18 mm** (horizontal/bridge), zero glue required.
+- **Stem $\leftrightarrow$ Keycap connector:** **8.05 mm** male plug $\leftrightarrow$ **8.05 mm** 4-way reinforced female socket.
+- **Keycaps V4.6:** Tilted at `-62°` on a 4-point pop-off sled (`0.20 mm` Z-gap, `Supports: OFF`), with extruded front legends painted using a Sharpie marker.
 
 ---
 
